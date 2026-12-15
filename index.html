@@ -129,13 +129,13 @@ footer a{color:var(--mass)}
 <div id="timer" hidden><div class="wrap"><span class="lab">Pause</span><span class="m" id="tval">0:00</span><span class="sp"></span><button data-t="90">1:30</button><button data-t="150">2:30</button><button data-t="+30">+30 s</button><button data-t="stop">Stopp</button></div></div>
 <script>
 {
-// Plan v2 (15.12.2026). Felder: Name, Sätze, Wdh. von, Wdh. bis, Pause s, c=Grundübung/i=Isolation, Startgewicht kg
-const PV=2;
+// Plan v3 (15.12.2026): Lower B Hip Thrust → Beinbeuger liegend. Felder: Name, Sätze, Wdh. von, Wdh. bis, Pause s, c=Grundübung/i=Isolation, Startgewicht kg
+const PV=3;
 const DEF={
  UA:{n:"Upper A",t:"Oberkörper · schwer",ex:[["Bankdrücken",3,5,7,180,"c"],["Brustgestütztes Rudern",4,6,8,150,"c",60],["Latzug breit",3,6,8,150,"c"],["KH-Schulterdrücken sitzend",2,8,10,120,"c"],["Seitheben KH",4,12,15,60,"i",10],["Hammer Curls",3,8,10,60,"i"],["Overhead-Trizepsstrecken",2,10,12,60,"i"]]},
  LA:{n:"Lower A",t:"Unterkörper · Kniebeuge",ex:[["Kniebeuge",3,5,7,180,"c",62.5],["Rumänisches Kreuzheben",3,8,10,150,"c",50],["Beinpresse",2,10,12,120,"c",170],["Beinbeuger sitzend",3,10,12,90,"i",50],["Wadenheben stehend",3,10,15,60,"i",93],["Y-Raises Schrägbank",3,12,15,60,"i",10],["Crunch-Maschine",2,10,15,60,"i",70]]},
  UB:{n:"Upper B",t:"Oberkörper · Volumen",ex:[["KH-Schrägbankdrücken",3,8,12,120,"c",26],["Latzug neutral eng",3,10,12,120,"c",75],["Kabelrudern einarmig",3,10,12,90,"c"],["Butterfly",2,12,15,75,"i"],["Seitheben am Kabel",4,12,15,60,"i"],["Reverse Butterfly",3,12,15,60,"i",50],["Schrägbank-KH-Curls",2,10,12,60,"i",14],["Trizepsdrücken am Kabel",2,12,15,60,"i"]]},
- LB:{n:"Lower B",t:"Unterkörper · Kreuzheben",ex:[["Kreuzheben",3,4,6,180,"c"],["Bulgarian Split Squat",3,8,10,120,"c"],["Hip Thrust",2,8,12,120,"c"],["Beinstrecker",2,12,15,75,"i"],["Wadenheben sitzend",3,15,20,60,"i"],["Face Pulls",3,15,20,60,"i"],["Beinheben hängend",2,10,15,60,"i"]]}};
+ LB:{n:"Lower B",t:"Unterkörper · Kreuzheben",ex:[["Kreuzheben",3,4,6,180,"c"],["Bulgarian Split Squat",3,8,10,120,"c"],["Beinbeuger liegend",3,10,12,90,"i"],["Beinstrecker",2,12,15,75,"i"],["Wadenheben sitzend",3,15,20,60,"i"],["Face Pulls",3,15,20,60,"i"],["Beinheben hängend",2,10,15,60,"i"]]}};
 // Frühere Namen derselben Übung, damit der Verlauf weiterläuft
 const ALIAS={"Crunch-Maschine":["Ab-Wheel"],"Latzug neutral eng":["Latzug neutral"],"Latzug breit":["Klimmzüge (Zusatzgewicht)"]};
 const WARM=[["Brustwirbelsäule auf Faszienrolle","1 min"],["Band Pull-Aparts","2 × 15"],["Brustdehnung im Türrahmen","2 × 30 s"]];

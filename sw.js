@@ -1,5 +1,5 @@
 // Offline-Cache für die Gym-App. Bei jeder Änderung an den Dateien VERSION erhöhen.
-const VERSION = "gym-v2";
+const VERSION = "gym-v3";
 const FILES = [
   "./",
   "index.html",
