@@ -129,11 +129,15 @@ footer a{color:var(--mass)}
 <div id="timer" hidden><div class="wrap"><span class="lab">Pause</span><span class="m" id="tval">0:00</span><span class="sp"></span><button data-t="90">1:30</button><button data-t="150">2:30</button><button data-t="+30">+30 s</button><button data-t="stop">Stopp</button></div></div>
 <script>
 {
+// Plan v2 (15.12.2026). Felder: Name, Sätze, Wdh. von, Wdh. bis, Pause s, c=Grundübung/i=Isolation, Startgewicht kg
+const PV=2;
 const DEF={
- UA:{n:"Upper A",t:"Oberkörper · schwer",ex:[["Bankdrücken",3,5,7,180,"c"],["Brustgestütztes Rudern",4,6,8,150,"c"],["Klimmzüge (Zusatzgewicht)",3,6,8,150,"c"],["KH-Schulterdrücken sitzend",2,8,10,120,"c"],["Seitheben KH",4,12,15,60,"i"],["SZ-Curls",3,10,12,60,"i"],["Overhead-Trizepsstrecken",2,10,12,60,"i"]]},
- LA:{n:"Lower A",t:"Unterkörper · schwer",ex:[["Kniebeuge",3,5,7,180,"c"],["Rumänisches Kreuzheben",3,8,10,150,"c"],["Beinpresse",2,10,12,120,"c"],["Beinbeuger sitzend",3,10,12,90,"i"],["Wadenheben stehend",3,10,15,60,"i"],["Y-Raises Schrägbank",3,12,15,60,"i"],["Ab-Wheel",2,8,12,60,"i"]]},
- UB:{n:"Upper B",t:"Oberkörper · Volumen",ex:[["KH-Schrägbankdrücken",3,8,12,120,"c"],["Butterfly",2,12,15,75,"i"],["Latzug neutral",3,10,12,120,"c"],["Kabelrudern einarmig",3,10,12,90,"c"],["Seitheben am Kabel",4,12,15,60,"i"],["Reverse Butterfly",3,12,15,60,"i"],["Trizepsdrücken am Kabel",2,12,15,60,"i"]]},
- LB:{n:"Lower B",t:"Unterkörper · Volumen",ex:[["Kreuzheben",3,4,6,180,"c"],["Bulgarian Split Squat",3,8,10,120,"c"],["Hip Thrust",2,8,12,120,"c"],["Beinstrecker",2,12,15,75,"i"],["Wadenheben sitzend",3,15,20,60,"i"],["Face Pulls",2,15,20,60,"i"],["Beinheben hängend",2,10,15,60,"i"]]}};
+ UA:{n:"Upper A",t:"Oberkörper · schwer",ex:[["Bankdrücken",3,5,7,180,"c"],["Brustgestütztes Rudern",4,6,8,150,"c",60],["Latzug breit",3,6,8,150,"c"],["KH-Schulterdrücken sitzend",2,8,10,120,"c"],["Seitheben KH",4,12,15,60,"i",10],["Hammer Curls",3,8,10,60,"i"],["Overhead-Trizepsstrecken",2,10,12,60,"i"]]},
+ LA:{n:"Lower A",t:"Unterkörper · Kniebeuge",ex:[["Kniebeuge",3,5,7,180,"c",62.5],["Rumänisches Kreuzheben",3,8,10,150,"c",50],["Beinpresse",2,10,12,120,"c",170],["Beinbeuger sitzend",3,10,12,90,"i",50],["Wadenheben stehend",3,10,15,60,"i",93],["Y-Raises Schrägbank",3,12,15,60,"i",10],["Crunch-Maschine",2,10,15,60,"i",70]]},
+ UB:{n:"Upper B",t:"Oberkörper · Volumen",ex:[["KH-Schrägbankdrücken",3,8,12,120,"c",26],["Latzug neutral eng",3,10,12,120,"c",75],["Kabelrudern einarmig",3,10,12,90,"c"],["Butterfly",2,12,15,75,"i"],["Seitheben am Kabel",4,12,15,60,"i"],["Reverse Butterfly",3,12,15,60,"i",50],["Schrägbank-KH-Curls",2,10,12,60,"i",14],["Trizepsdrücken am Kabel",2,12,15,60,"i"]]},
+ LB:{n:"Lower B",t:"Unterkörper · Kreuzheben",ex:[["Kreuzheben",3,4,6,180,"c"],["Bulgarian Split Squat",3,8,10,120,"c"],["Hip Thrust",2,8,12,120,"c"],["Beinstrecker",2,12,15,75,"i"],["Wadenheben sitzend",3,15,20,60,"i"],["Face Pulls",3,15,20,60,"i"],["Beinheben hängend",2,10,15,60,"i"]]}};
+// Frühere Namen derselben Übung, damit der Verlauf weiterläuft
+const ALIAS={"Crunch-Maschine":["Ab-Wheel"],"Latzug neutral eng":["Latzug neutral"],"Latzug breit":["Klimmzüge (Zusatzgewicht)"]};
 const WARM=[["Brustwirbelsäule auf Faszienrolle","1 min"],["Band Pull-Aparts","2 × 15"],["Brustdehnung im Türrahmen","2 × 30 s"]];
 const ORDER=["UA","LA","UB","LB"],TABS={training:"Training",essen:"Ernährung",verlauf:"Verlauf",einstellungen:"Einstellungen"};
 const MUS={abdominals:"Bauch",abductors:"Abduktoren",adductors:"Adduktoren",biceps:"Bizeps",calves:"Waden",chest:"Brust",forearms:"Unterarme",glutes:"Gesäß",hamstrings:"Beinbeuger",lats:"Latissimus",["lower back"]:"Unterer Rücken",["middle back"]:"Mittlerer Rücken",neck:"Nacken",quadriceps:"Quadrizeps",shoulders:"Schultern",traps:"Trapez",triceps:"Trizeps"};
@@ -176,8 +180,18 @@ function nextDay(){const l=workouts()[0];return l&&ORDER.includes(l.day)?ORDER[(
 const D=()=>cur||{day:nextDay(),date:today(),ex:{},note:""};
 const ensureCur=()=>{if(!cur)cur=D()};
 const saveDraft=()=>ls.set("gym-draft",cur);
-function lastFor(name){for(const w of workouts()){const s=w.ex&&w.ex[name];if(s&&s.length)return{date:w.date,sets:s,deload:w.deload}}return null}
-function hint(last,sets,hi,kind){if(!last||last.deload)return"";const s=last.sets;if(s.length>=sets&&s.every(x=>x[1]>=hi))return kind==="c"?"→ +2,5 kg":"→ nächste Stufe";return"→ Gewicht halten, Wdh. steigern"}
+function lastFor(name){const ns=[name,...(ALIAS[name]||[])];for(const w of workouts()){for(const n of ns){const s=w.ex&&w.ex[n];if(s&&s.length)return{date:w.date,sets:s,deload:w.deload,alias:n!==name}}}return null}
+const e1=(w,r)=>w*(1+Math.min(r,15)/30);
+function sugg(last,e){const [,sets,lo,hi,,kind,start]=e,step=kind==="c"?2.5:1,rir=kind==="c"?2.5:1,rd=v=>Math.floor(v/step+1e-9)*step;
+ if(!last)return start?{w:start,t:"Startwert "+nf(start)+" kg"}:null;
+ const ss=last.sets.filter(x=>x[1]>0),top=Math.max(0,...ss.map(x=>x[0]||0));
+ if(last.alias||!ss.length)return start?{w:start,t:"Startwert "+nf(start)+" kg"}:null;
+ if(top<=0)return{w:null,t:ss.every(x=>x[1]>=hi)?"→ Zusatzgewicht oder schwerere Variante":"→ Wdh. steigern"};
+ if(last.deload)return{w:top,t:"→ "+nf(top)+" kg wie vor dem Deload"};
+ const best=Math.max(...ss.map(x=>e1(x[0]||0,x[1])));
+ if(ss.length>=sets&&ss.every(x=>x[1]>=hi)){const w=Math.max(rd(best/(1+(lo+rir)/30)),top+step);return{w,t:"→ "+nf(w)+" kg"}}
+ if(ss[ss.length-1][1]<lo-1){const w=rd(best/(1+(lo+rir)/30));if(w<top)return{w,t:"→ "+nf(w)+" kg (leichter)"}}
+ return{w:top,t:"→ "+nf(top)+" kg halten, Wdh. steigern"}}
 const vol=w=>Object.values(w.ex||{}).flat().reduce((a,s)=>a+(s[0]||0)*(s[1]||0),0);
 const nsets=w=>Object.values(w.ex||{}).reduce((a,s)=>a+s.length,0);
 const mmss=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
@@ -197,13 +211,13 @@ function rTraining(){
   if(edit){h+=`<section class="ex"><div class="exh"><b>${esc(name)}</b><span class="lab">${kind==="c"?"Grundübung":"Isolation"}</span></div>
    <div class="ed"><label><span class="lab">Sätze</span><input inputmode="numeric" data-pe="${i}:1" value="${sets}"></label><label><span class="lab">Wdh. von</span><input inputmode="numeric" data-pe="${i}:2" value="${lo}"></label><label><span class="lab">Wdh. bis</span><input inputmode="numeric" data-pe="${i}:3" value="${hi}"></label><label><span class="lab">Pause s</span><input inputmode="numeric" data-pe="${i}:4" value="${rest}"></label></div>
    <div class="tools"><button data-mv="${i}:-1" ${i?"":"disabled"} aria-label="Nach oben">↑</button><button data-mv="${i}:1" ${i<p.ex.length-1?"":"disabled"} aria-label="Nach unten">↓</button><button data-swap="${i}">Tauschen</button><button data-kind="${i}">${kind==="c"?"Als Isolation":"Als Grundübung"}</button><button data-rm="${i}" style="color:var(--rot);border-color:var(--rot)">Entfernen</button></div></section>`;return}
-  const n=dl?Math.ceil(sets/2):sets,last=lastFor(name),ht=hint(last,sets,hi,kind),rows=(d.ex&&d.ex[name])||[];
+  const n=dl?Math.ceil(sets/2):sets,last=lastFor(name),sg=dl?null:sugg(last,p.ex[i]),ht=sg&&sg.t,rows=(d.ex&&d.ex[name])||[];
   h+=`<section class="ex"><div class="exh"><b>${esc(name)}</b><span class="tgt">${n} × ${lo}–${hi}</span></div><div class="sm mut">${last?`<span class="m">${fmtW(last.date)}: ${last.sets.map(s=>nf(s[0])+"×"+s[1]).join(" · ")}</span>`:"Noch keine Daten"} ${ht?`<b class="hint">${ht}</b>`:""}</div><div class="sets">`;
   for(let j=0;j<n;j++){const r=rows[j]||[],ph=last?(last.sets[j]||last.sets[last.sets.length-1]):null;
-   h+=`<div class="set"><span class="sn">${String(j+1).padStart(2,"0")}</span><label><input inputmode="decimal" data-e="${i}" data-s="${j}" data-f="0" value="${esc(r[0]??"")}" placeholder="${ph?esc(nf(ph[0])):""}" aria-label="${esc(name)} Satz ${j+1} Gewicht"><i>kg</i></label><label><input inputmode="numeric" data-e="${i}" data-s="${j}" data-f="1" value="${esc(r[1]??"")}" placeholder="${ph?esc(ph[1]):""}" aria-label="${esc(name)} Satz ${j+1} Wiederholungen"><i>Wdh</i></label><button class="ck ${r[2]?"on":""}" data-ck="${i}:${j}" aria-label="Satz ${j+1} erledigt" aria-pressed="${!!r[2]}">✓</button></div>`}
+   h+=`<div class="set"><span class="sn">${String(j+1).padStart(2,"0")}</span><label><input inputmode="decimal" data-e="${i}" data-s="${j}" data-f="0" value="${esc(r[0]??"")}" placeholder="${sg&&sg.w!=null?esc(nf(sg.w)):ph?esc(nf(ph[0])):""}" aria-label="${esc(name)} Satz ${j+1} Gewicht"><i>kg</i></label><label><input inputmode="numeric" data-e="${i}" data-s="${j}" data-f="1" value="${esc(r[1]??"")}" placeholder="${ph&&!(sg&&sg.w!=null&&sg.w!==ph[0])?esc(ph[1]):lo}" aria-label="${esc(name)} Satz ${j+1} Wiederholungen"><i>Wdh</i></label><button class="ck ${r[2]?"on":""}" data-ck="${i}:${j}" aria-label="Satz ${j+1} erledigt" aria-pressed="${!!r[2]}">✓</button></div>`}
   h+=`</div><div class="lab" style="margin-top:8px">Pause ${mmss(rest)} min · ${kind==="c"?"2–3 RIR":"0–1 RIR"}</div></section>`});
  if(edit){h+=`<div class="row"><button class="haupt" id="addex">Übung aus Datenbank hinzufügen</button></div><div class="row"><label class="f" style="flex:1 1 200px"><span class="lab">Name des Tages</span><input data-pd="n" value="${esc(p.n)}"></label><label class="f" style="flex:1 1 200px"><span class="lab">Beschreibung</span><input data-pd="t" value="${esc(p.t)}"></label></div>`;return h}
- h+=`<div style="margin-top:14px"><label class="f"><span class="lab">Notiz zur Einheit</span><textarea id="note">${esc(d.note)}</textarea></label></div><div class="row"><label class="f"><span class="lab">Datum</span><input type="date" id="wdate" value="${esc(d.date)}"></label><button class="haupt" id="save">Einheit speichern</button><button id="reset">Verwerfen</button></div><p class="mut sm">✓ übernimmt leere Felder aus der letzten Einheit und startet den Pausentimer.</p>`;
+ h+=`<div style="margin-top:14px"><label class="f"><span class="lab">Notiz zur Einheit</span><textarea id="note">${esc(d.note)}</textarea></label></div><div class="row"><label class="f"><span class="lab">Datum</span><input type="date" id="wdate" value="${esc(d.date)}"></label><button class="haupt" id="save">Einheit speichern</button><button id="reset">Verwerfen</button></div><p class="mut sm">✓ übernimmt leere Felder aus dem Vorschlag und startet den Pausentimer. Vorschlag = geschätztes 1RM des besten Satzes (kg × (1 + Wdh/30)), umgerechnet auf die untere Wiederholungsgrenze plus Reserve.</p>`;
  return h}
 
 function foodHits(){if(!FOODS||!FOODS.length)return null;const t=norm(fq).split(/\s+/).filter(Boolean);if(!t.length)return[];const r=[];for(const f of FOODS){if(t.every(w=>f[6].includes(w)||f[7].includes(w)))r.push(f)}
@@ -359,7 +373,7 @@ app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return
  else if(ds.kind!=null){const P=clonePlan(),e=P[D().day].ex[+ds.kind];e[5]=e[5]==="c"?"i":"c";setPlan(P);render(true)}
  else if(ds.rm!=null){if(!ds.sure){ds.sure=1;b.textContent="Wirklich entfernen?";return}const P=clonePlan();P[D().day].ex.splice(+ds.rm,1);setPlan(P);render(true)}
  else if(ds.ck){const [i,j]=ds.ck.split(":").map(Number);ensureCur();const ex=PLAN()[cur.day].ex[i],name=ex[0];cur.ex=cur.ex||{};const arr=cur.ex[name]||(cur.ex[name]=[]);const r=arr[j]||(arr[j]=[]);r[2]=!r[2];
-  if(r[2]){const last=lastFor(name),ph=last?(last.sets[j]||last.sets[last.sets.length-1]):null;if(ph){if(r[0]==null||r[0]==="")r[0]=String(ph[0]).replace(".",",");if(r[1]==null||r[1]==="")r[1]=String(ph[1])}startTimer(ex[4])}
+  if(r[2]){const last=lastFor(name),ph=last?(last.sets[j]||last.sets[last.sets.length-1]):null,sg=meso().week===4?null:sugg(last,ex),w=sg&&sg.w!=null?sg.w:ph?ph[0]:null;if((r[0]==null||r[0]==="")&&w!=null)r[0]=String(w).replace(".",",");if(r[1]==null||r[1]==="")r[1]=String(ph&&!(sg&&sg.w!=null&&sg.w!==ph[0])?ph[1]:ex[2]);startTimer(ex[4])}
   saveDraft();render(true)}
  else if(b.id==="save")saveWorkout();
  else if(b.id==="reset"){if(ds.sure){cur=null;saveDraft();render(true)}else{ds.sure=1;b.textContent="Wirklich verwerfen?"}}
@@ -388,7 +402,9 @@ app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return
   let c=0;for(const [k,v] of Object.entries(o)){if(/^[A-Za-z0-9_.:@+~-]{1,80}$/.test(k)&&v&&typeof v==="object"&&["w","f","bw","cfg"].includes(v.type)){put(k,v);c++}}
   imp="";status(c+" Einträge importiert");render(true)}});
 
-mode="local";docs=ls.get("gym-docs")||{};base="Auf diesem iPhone gespeichert";status();render(true);
+mode="local";docs=ls.get("gym-docs")||{};base="Auf diesem iPhone gespeichert";
+if((docs.cfg||{}).planV!==PV){const c=cfg();docs={...docs,cfg:{...c,type:"cfg",plan:null,planV:PV}};persist();cur=null;saveDraft();setTimeout(()=>status("Neuer Trainingsplan (Version "+PV+") aktiv"),50)}
+status();render(true);
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 }
