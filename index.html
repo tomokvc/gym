@@ -139,7 +139,8 @@ const DEF={
 // Frühere Namen derselben Übung, damit der Verlauf weiterläuft
 const ALIAS={"Crunch-Maschine":["Ab-Wheel"],"Latzug neutral eng":["Latzug neutral"],"Latzug breit":["Klimmzüge (Zusatzgewicht)"]};
 const WARM=[["Brustwirbelsäule auf Faszienrolle","1 min"],["Band Pull-Aparts","2 × 15"],["Brustdehnung im Türrahmen","2 × 30 s"]];
-const ORDER=["UA","LA","UB","LB"],TABS={training:"Training",essen:"Ernährung",verlauf:"Verlauf",einstellungen:"Einstellungen"};
+// Rotation wie trainiert: Lower A → Upper A → Lower B → Upper B
+const ORDER=["LA","UA","LB","UB"],TABS={training:"Training",essen:"Ernährung",verlauf:"Verlauf",einstellungen:"Einstellungen"};
 const MUS={abdominals:"Bauch",abductors:"Abduktoren",adductors:"Adduktoren",biceps:"Bizeps",calves:"Waden",chest:"Brust",forearms:"Unterarme",glutes:"Gesäß",hamstrings:"Beinbeuger",lats:"Latissimus",["lower back"]:"Unterer Rücken",["middle back"]:"Mittlerer Rücken",neck:"Nacken",quadriceps:"Quadrizeps",shoulders:"Schultern",traps:"Trapez",triceps:"Trizeps"};
 const EQ={barbell:"Langhantel",dumbbell:"Kurzhantel",cable:"Kabel",machine:"Maschine",["body only"]:"Körpergewicht",kettlebells:"Kettlebell",bands:"Band",["e-z curl bar"]:"SZ-Stange",["medicine ball"]:"Medizinball",["exercise ball"]:"Gymnastikball",["foam roll"]:"Faszienrolle",other:"Sonstiges"};
 const $=s=>document.querySelector(s);
@@ -176,7 +177,7 @@ const workouts=()=>Object.entries(docs).filter(([k,v])=>v&&v.type==="w").map(([k
 const bw=()=>(docs.bw&&docs.bw.e)||{};
 const latestBw=()=>{const e=bw(),k=Object.keys(e).sort().pop();return k?e[k]:num(cfg().kg)};
 function meso(){const n=workouts().length;return{n,week:Math.floor(n/4)%4+1}}
-function nextDay(){const l=workouts()[0];return l&&ORDER.includes(l.day)?ORDER[(ORDER.indexOf(l.day)+1)%4]:"UA"}
+function nextDay(){const l=workouts()[0];return l&&ORDER.includes(l.day)?ORDER[(ORDER.indexOf(l.day)+1)%4]:ORDER[0]}
 const D=()=>cur||{day:nextDay(),date:today(),ex:{},note:""};
 const ensureCur=()=>{if(!cur)cur=D()};
 const saveDraft=()=>ls.set("gym-draft",cur);
