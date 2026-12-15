@@ -1,5 +1,5 @@
 // Offline-Cache für die Gym-App. Bei jeder Änderung an den Dateien VERSION erhöhen.
-const VERSION = "gym-v4";
+const VERSION = "gym-v5";
 const FILES = [
   "./",
   "index.html",
@@ -13,7 +13,8 @@ const FILES = [
   "fonts/BarlowCondensed-Bold.woff2",
   "fonts/IBMPlexSans-Variable.ttf",
   "fonts/IBMPlexMono-Regular.ttf",
-  "fonts/IBMPlexMono-Medium.ttf"
+  "fonts/IBMPlexMono-Medium.ttf",
+  "vendor/zxing.min.js"
 ];
 
 self.addEventListener("install", (e) => {
