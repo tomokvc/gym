@@ -1,5 +1,5 @@
 // Offline-Cache für die Gym-App. Bei jeder Änderung an den Dateien VERSION erhöhen.
-const VERSION = "gym-v5";
+const VERSION = "gym-v6";
 const FILES = [
   "./",
   "index.html",
@@ -9,11 +9,7 @@ const FILES = [
   "icons/apple-touch-icon.png",
   "icons/icon-192.png",
   "icons/icon-512.png",
-  "fonts/BarlowCondensed-SemiBold.woff2",
-  "fonts/BarlowCondensed-Bold.woff2",
-  "fonts/IBMPlexSans-Variable.ttf",
-  "fonts/IBMPlexMono-Regular.ttf",
-  "fonts/IBMPlexMono-Medium.ttf",
+  "fonts/Nunito-var.woff2",
   "vendor/zxing.min.js"
 ];
 

@@ -12,4 +12,4 @@ Persönliche Web-App für Krafttraining (Upper/Lower, 4 Einheiten pro Woche) und
 - **Gescannte Produkte**: Nährwerte live von [Open Food Facts](https://world.openfoodfacts.org) (Open Database License, ODbL 1.0), nur bei Internetverbindung; gescannte Produkte werden lokal auf dem Gerät gemerkt.
 - **Barcode-Erkennung**: [ZXing for JS](https://github.com/zxing-js/library) 0.21.3, MIT-Lizenz (`vendor/LICENSE-zxing.txt`).
 - **Übungen** (`exercises.json`): [free-exercise-db](https://github.com/yuhonas/free-exercise-db), Public Domain (Unlicense). Nur Name, Gerät, Muskeln und Mechanik der Kraftübungen.
-- **Schriften**: Barlow Condensed (auf lateinische Zeichen reduziert, als WOFF2) sowie IBM Plex Sans und IBM Plex Mono (unverändert) – SIL Open Font License 1.1, Lizenztexte in `fonts/`.
+- **Schrift**: Nunito (SIL Open Font License 1.1, auf lateinische Zeichen reduziert, als WOFF2), Lizenztext in `fonts/OFL-Nunito.txt`.
